@@ -1,0 +1,48 @@
+## 3. File: `.gitignore`
+
+Create `.gitignore` in the root folder:
+
+```gitignore
+# Node
+node_modules/
+.next/
+dist/
+build/
+coverage/
+npm-debug.log*
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# IDE and editor
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Temporary files
+tmp/
+temp/
+
+# Generated files
+outputs/
