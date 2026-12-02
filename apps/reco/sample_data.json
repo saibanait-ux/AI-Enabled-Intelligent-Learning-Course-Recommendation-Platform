@@ -1,0 +1,56 @@
+{
+  "courses": [
+    {
+      "id": "C101",
+      "title": "Python Programming",
+      "description": "Learn Python programming and problem solving",
+      "skills": ["Python", "Programming"],
+      "tags": ["Beginner", "Coding"]
+    },
+    {
+      "id": "C102",
+      "title": "Data Science",
+      "description": "Learn data analysis and data visualization",
+      "skills": ["Python", "SQL", "Data Analysis"],
+      "tags": ["Data", "Analytics"]
+    },
+    {
+      "id": "C103",
+      "title": "Machine Learning",
+      "description": "Learn machine learning and predictive models",
+      "skills": ["Python", "Machine Learning"],
+      "tags": ["AI", "ML"]
+    },
+    {
+      "id": "C104",
+      "title": "Full Stack Development",
+      "description": "Build web applications using React and Node",
+      "skills": ["JavaScript", "React", "Node.js"],
+      "tags": ["Web", "Development"]
+    },
+    {
+      "id": "C105",
+      "title": "Deep Learning",
+      "description": "Learn neural networks and deep learning",
+      "skills": ["Python", "Deep Learning"],
+      "tags": ["AI", "Neural Networks"]
+    }
+  ],
+  "events": [
+    {
+      "userId": "U101",
+      "courseId": "C101",
+      "event": "VIEW"
+    },
+    {
+      "userId": "U101",
+      "courseId": "C102",
+      "event": "ENROLL"
+    },
+    {
+      "userId": "U102",
+      "courseId": "C103",
+      "event": "WISHLIST"
+    }
+  ]
+}
