@@ -1,0 +1,93 @@
+# AI-Enabled Intelligent Learning & Course Recommendation Platform
+
+An AI-enabled full-stack learning platform designed to deliver personalized education, intelligent course recommendations, skill-gap analysis, and student learning analytics.
+
+## Project Overview
+
+The platform helps learners discover relevant courses, track their learning progress, complete quizzes, and identify skills required for their career goals.
+
+It combines a modern web application, secure backend APIs, database management, and a Python-based recommendation engine.
+
+## Key Features
+
+- User registration and secure login
+- Student, instructor, and admin roles
+- Course browsing and category-based filtering
+- Course enrollment and learning progress tracking
+- Video lessons and interactive quizzes
+- AI-based personalized course recommendations
+- Similar-course recommendations
+- Career-based skill-gap analysis
+- Course ratings and wishlists
+- Learning analytics and reports
+- Course search functionality
+- Automated recommendation data synchronization
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | Next.js, React, Tailwind CSS |
+| Backend | Node.js, NestJS |
+| Database | PostgreSQL |
+| ORM | Prisma |
+| AI Recommendation | Python, FastAPI, Scikit-learn |
+| Authentication | JWT, bcrypt |
+| Search | Meilisearch |
+| Cache | Redis |
+| Deployment | Docker |
+| Testing | Jest, Playwright |
+
+## System Architecture
+
+The project is divided into three main applications:
+
+1. **Web Application:** Provides the user interface for students, instructors, and administrators.
+2. **Backend API:** Handles authentication, courses, enrollments, quizzes, progress, and analytics.
+3. **AI Recommendation Service:** Analyzes course information and learner interactions to generate recommendations.
+
+## Recommendation Intelligence
+
+The recommendation engine uses:
+
+- Content-based filtering
+- TF-IDF text similarity
+- User interaction analysis
+- Course popularity scoring
+- Similar-course recommendations
+- Career skill-gap analysis
+
+## Main User Roles
+
+**Student**
+- Explore and enroll in courses
+- View lessons and attempt quizzes
+- Track learning progress
+- Receive personalized recommendations
+
+**Instructor**
+- Create and manage courses
+- Add lessons and learning materials
+- Monitor course engagement
+
+**Administrator**
+- Manage users and courses
+- Monitor platform analytics
+- Review learning activity
+
+## Repository Structure
+
+```text
+apps/
+  web/             # Next.js frontend
+  api/             # NestJS backend
+  reco/            # Python recommendation service
+
+infra/
+  seed/            # Sample database data
+
+docs/              # Project documentation
+screenshots/       # Application screenshots
+
+README.md
+.gitignore
