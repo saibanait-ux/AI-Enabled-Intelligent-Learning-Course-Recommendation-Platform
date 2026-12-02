@@ -1,0 +1,48 @@
+services:
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: learnai
+      POSTGRES_PASSWORD: learnai123
+      POSTGRES_DB: learnai
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U learnai"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./apps/api
+    ports:
+      - "3001:3001"
+    environment:
+      DATABASE_URL: postgresql://learnai:learnai123@database:5432/learnai
+      JWT_SECRET: change-this-demo-secret
+      FRONTEND_URL: http://localhost:3000
+    depends_on:
+      database:
+        condition: service_healthy
+
+  reco:
+    build: ./apps/reco
+    ports:
+      - "8000:8000"
+
+  web:
+    build: ./apps/web
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001/api
+      INTERNAL_API_URL: http://api:3001/api
+      NEXT_PUBLIC_RECO_URL: http://localhost:8000
+    depends_on:
+      - api
+      - reco
+
+volumes:
+  postgres_data:
