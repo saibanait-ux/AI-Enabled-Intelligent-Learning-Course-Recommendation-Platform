@@ -1,0 +1,15 @@
+AI-Enabled-Intelligent-Learning-Platform/
+│
+├── apps/
+│   ├── web/
+│   ├── api/
+│   └── reco/
+│
+├── infra/
+│   └── seed/
+│
+├── docs/
+├── screenshots/
+│
+├── README.md
+└── .gitignore
