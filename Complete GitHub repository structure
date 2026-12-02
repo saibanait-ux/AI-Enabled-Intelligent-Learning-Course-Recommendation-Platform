@@ -1,0 +1,60 @@
+Online-Learning-Course-Recommendation-Platform/
+│
+├── apps/
+│   ├── web/
+│   │   ├── app/
+│   │   │   ├── page.tsx
+│   │   │   ├── login/page.tsx
+│   │   │   ├── register/page.tsx
+│   │   │   ├── catalog/page.tsx
+│   │   │   ├── courses/[id]/page.tsx
+│   │   │   ├── learn/[courseId]/[lessonId]/page.tsx
+│   │   │   ├── goals/page.tsx
+│   │   │   └── analytics/page.tsx
+│   │   ├── components/
+│   │   │   ├── Navbar.tsx
+│   │   │   └── CourseCard.tsx
+│   │   ├── lib/
+│   │   │   └── api.ts
+│   │   ├── tests/e2e/
+│   │   │   └── learning-flow.spec.ts
+│   │   ├── Dockerfile
+│   │   ├── package.json
+│   │   └── playwright.config.ts
+│   │
+│   ├── api/
+│   │   ├── prisma/
+│   │   │   └── schema.prisma
+│   │   ├── src/
+│   │   │   ├── auth/
+│   │   │   ├── prisma/
+│   │   │   ├── search/
+│   │   │   ├── learning/
+│   │   │   ├── recommendations/
+│   │   │   ├── interactions/
+│   │   │   ├── analytics/
+│   │   │   ├── jobs/
+│   │   │   ├── app.module.ts
+│   │   │   └── main.ts
+│   │   ├── Dockerfile
+│   │   └── package.json
+│   │
+│   └── reco/
+│       ├── app.py
+│       ├── recommender.py
+│       ├── requirements.txt
+│       └── Dockerfile
+│
+├── infra/
+│   └── seed/
+│       ├── courses.json
+│       └── events.json
+│
+├── docs/
+│   ├── API.md
+│   └── ARCHITECTURE.md
+│
+├── screenshots/
+├── docker-compose.yml
+├── README.md
+└── .gitignore
