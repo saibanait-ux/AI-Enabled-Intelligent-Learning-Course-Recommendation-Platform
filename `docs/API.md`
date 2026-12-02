@@ -1,0 +1,78 @@
+## 5. File: `docs/API.md`
+
+Create `docs/API.md`:
+
+```markdown
+# API Documentation
+
+Base URL:
+
+http://localhost:3001/api
+
+## Authentication
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /auth/register | Register user |
+| POST | /auth/login | Login user |
+| GET | /auth/profile | Get logged-in user |
+
+## Courses
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /courses | List courses |
+| GET | /courses/:id | Get course details |
+| POST | /courses | Create course |
+| PATCH | /courses/:id | Update course |
+| DELETE | /courses/:id | Delete course |
+
+## Enrollments
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /enrollments | Enroll in a course |
+| GET | /enrollments/me | View my enrollments |
+
+## Learning Progress
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /progress/watch | Update lesson progress |
+| GET | /progress/:courseId | View course progress |
+
+## Recommendations
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /recommendations/me | Personalized recommendations |
+| GET | /recommendations/similar/:courseId | Similar courses |
+| POST | /recommendations/skillgap | Career skill-gap analysis |
+
+## Search
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /search/courses | Search and filter courses |
+
+## Analytics
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /analytics/summary | Platform analytics |
+
+## AI Recommendation Service
+
+Base URL:
+
+http://localhost:8000
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /health | Service health |
+| POST | /_load | Load course and interaction data |
+| GET | /recommend/user | Recommend courses for a learner |
+| GET | /recommend/similar | Find similar courses |
+| POST | /recommend/skillgap | Identify missing career skills |
+
+Note: These endpoints describe the planned API contract. They become available as their corresponding backend and recommendation-service files are implemented.
