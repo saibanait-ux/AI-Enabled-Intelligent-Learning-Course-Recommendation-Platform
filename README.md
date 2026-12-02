@@ -25,29 +25,24 @@ The project also includes a learning analytics system to monitor progress and pr
 - Interactive Learning: Includes quiz and learning activity concepts.
 - Reports & Data Export: Generate learning reports and course-related outputs.
 
-🖥️ Project Screenshots
 
-The following images are included in the root directory of this repository.
+## 📸 Project Screenshots
 
-1. Project Cover
+### 1. Project Cover
+![Project Cover](01-project-cover.png)
 
-"Project Cover" (01-project-cover.png)
+### 2. Student Dashboard
+![Student Dashboard](02-student-dashboard.png)
 
-2. Student Dashboard
+### 3. AI Course Recommendations
+![AI Course Recommendations](03-ai-course-recommendations.png)
 
-"Student Dashboard" (02-student-dashboard.png)
+### 4. Learning Analytics
+![Learning Analytics](04-learning-analytics.png)
 
-3. AI Course Recommendations
+### 5. Skill Gap Analysis
+![Skill Gap Analysis](05-skill-gap-analysis.png)
 
-"AI Course Recommendations" (03-ai-course-recommendations.png)
-
-4. Learning Analytics Dashboard
-
-"Learning Analytics" (04-learning-analytics.png)
-
-5. Skill-Gap Analysis
-
-"Skill Gap Analysis" (05-skill-gap-analysis.png)
 
 🧠 How the Platform Works
 
