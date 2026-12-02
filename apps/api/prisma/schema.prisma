@@ -1,0 +1,275 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  COMPLETED
+  DROPPED
+}
+
+enum InteractionEvent {
+  VIEW
+  WISHLIST
+  ENROLL
+  START_LESSON
+  FINISH_LESSON
+  RATE
+  SEARCH
+  RECO_IMPRESSION
+  RECO_CLICK
+  COURSE_IMPRESSION
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(STUDENT)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  courses       Course[]       @relation("CourseAuthor")
+  enrollments   Enrollment[]
+  ratings       Rating[]
+  interactions  Interaction[]
+  wishlists     Wishlist[]
+  userSkills    UserSkill[]
+  quizAttempts  QuizAttempt[]
+  certificates  Certificate[]
+
+  @@index([role])
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  courses Course[]
+}
+
+model Course {
+  id          String      @id @default(cuid())
+  title       String
+  slug        String      @unique
+  subtitle    String?
+  description String
+  level       CourseLevel @default(BEGINNER)
+  tags        String[]    @default([])
+  thumbnailUrl String?
+  published   Boolean     @default(false)
+  authorId    String
+  categoryId  String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  author       User          @relation("CourseAuthor", fields: [authorId], references: [id])
+  category     Category      @relation(fields: [categoryId], references: [id])
+  lessons      Lesson[]
+  enrollments  Enrollment[]
+  ratings      Rating[]
+  skills       CourseSkill[]
+  interactions Interaction[]
+  wishlists    Wishlist[]
+  quizzes      Quiz[]
+  certificates Certificate[]
+
+  @@index([title])
+  @@index([categoryId])
+  @@index([authorId])
+  @@index([published, level])
+}
+
+model Lesson {
+  id          String   @id @default(cuid())
+  courseId    String
+  title       String
+  description String?
+  videoUrl    String?
+  contentMd   String?
+  order       Int
+  durationS   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  course    Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress  Progress[]
+  quizzes   Quiz[]
+
+  @@unique([courseId, order])
+  @@index([courseId])
+}
+
+model Enrollment {
+  id          String           @id @default(cuid())
+  userId      String
+  courseId    String
+  status      EnrollmentStatus @default(ACTIVE)
+  startedAt   DateTime         @default(now())
+  completedAt DateTime?
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course      Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress    Progress[]
+  certificate Certificate?
+
+  @@unique([userId, courseId])
+  @@index([userId, status])
+  @@index([courseId])
+}
+
+model Progress {
+  id             String   @id @default(cuid())
+  enrollmentId   String
+  lessonId       String
+  completed      Boolean  @default(false)
+  secondsWatched Int      @default(0)
+  updatedAt      DateTime @updatedAt
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lesson     Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([enrollmentId, lessonId])
+  @@index([lessonId])
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  stars     Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([courseId, stars])
+}
+
+model Skill {
+  id   String @id @default(cuid())
+  name String @unique
+
+  courses CourseSkill[]
+  users   UserSkill[]
+}
+
+model CourseSkill {
+  courseId String
+  skillId  String
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  skill  Skill  @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, skillId])
+  @@index([skillId])
+}
+
+model UserSkill {
+  userId      String
+  skillId     String
+  proficiency Int      @default(1)
+  updatedAt   DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([userId, skillId])
+  @@index([skillId])
+}
+
+model Interaction {
+  id        String           @id @default(cuid())
+  userId    String
+  courseId  String
+  event     InteractionEvent
+  ts        DateTime         @default(now())
+  meta      Json?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([userId, ts])
+  @@index([courseId, event])
+  @@index([event, ts])
+}
+
+model Wishlist {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([courseId])
+}
+
+model Quiz {
+  id        String   @id @default(cuid())
+  courseId  String
+  lessonId  String?
+  title     String
+  items     Json
+  passPct   Int      @default(70)
+  createdAt DateTime @default(now())
+
+  course   Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson   Lesson?       @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  attempts QuizAttempt[]
+
+  @@index([courseId])
+}
+
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  quizId    String
+  userId    String
+  scorePct  Float
+  passed    Boolean
+  ts        DateTime @default(now())
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, ts])
+  @@index([quizId, passed])
+}
+
+model Certificate {
+  id           String   @id @default(cuid())
+  enrollmentId String   @unique
+  userId       String
+  courseId     String
+  certificateCode String @unique
+  issuedAt     DateTime @default(now())
+
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course     Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([userId, issuedAt])
+}
