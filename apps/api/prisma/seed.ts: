@@ -1,0 +1,319 @@
+import { PrismaClient, CourseLevel, Role, Prisma } from "@prisma/client";
+import * as bcrypt from "bcrypt";
+
+const prisma = new PrismaClient();
+
+async function main() {
+  console.log("Starting database seeding...");
+
+  // Create demo users
+  const passwordHash = await bcrypt.hash("Demo@12345", 12);
+
+  const instructor = await prisma.user.upsert({
+    where: { email: "instructor@learnai.com" },
+    update: {},
+    create: {
+      name: "Demo Instructor",
+      email: "instructor@learnai.com",
+      passwordHash,
+      role: Role.INSTRUCTOR,
+    },
+  });
+
+  const student = await prisma.user.upsert({
+    where: { email: "student@learnai.com" },
+    update: {},
+    create: {
+      name: "Demo Student",
+      email: "student@learnai.com",
+      passwordHash,
+      role: Role.STUDENT,
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: "admin@learnai.com" },
+    update: {},
+    create: {
+      name: "Platform Admin",
+      email: "admin@learnai.com",
+      passwordHash,
+      role: Role.ADMIN,
+    },
+  });
+
+  // Create categories
+  const categoryData = [
+    { name: "Programming", slug: "programming" },
+    { name: "Data Science", slug: "data-science" },
+    { name: "Artificial Intelligence", slug: "artificial-intelligence" },
+    { name: "Web Development", slug: "web-development" },
+  ];
+
+  const categories = {};
+
+  for (const item of categoryData) {
+    categories[item.slug] = await prisma.category.upsert({
+      where: { slug: item.slug },
+      update: { name: item.name },
+      create: item,
+    });
+  }
+
+  // Create skills
+  const skillNames = [
+    "Python",
+    "SQL",
+    "Data Analysis",
+    "Machine Learning",
+    "JavaScript",
+    "React",
+    "Node.js",
+    "HTML",
+    "CSS",
+    "Deep Learning",
+  ];
+
+  const skills = {};
+
+  for (const name of skillNames) {
+    skills[name] = await prisma.skill.upsert({
+      where: { name },
+      update: {},
+      create: { name },
+    });
+  }
+
+  // Sample courses
+  const courseData = [
+    {
+      title: "Python Programming for Beginners",
+      slug: "python-programming-beginners",
+      subtitle: "Build a strong foundation in Python",
+      description:
+        "Learn Python programming, variables, conditions, loops, functions, and practical problem solving.",
+      level: CourseLevel.BEGINNER,
+      categorySlug: "programming",
+      tags: ["Python", "Programming", "Beginner"],
+      skillNames: ["Python"],
+      lessons: [
+        "Introduction to Python",
+        "Variables and Data Types",
+        "Conditions and Loops",
+      ],
+    },
+    {
+      title: "Data Science with Python",
+      slug: "data-science-with-python",
+      subtitle: "Explore data analysis and visualization",
+      description:
+        "Learn data cleaning, analysis, visualization, and introductory machine learning using Python.",
+      level: CourseLevel.INTERMEDIATE,
+      categorySlug: "data-science",
+      tags: ["Python", "Pandas", "Data Science"],
+      skillNames: ["Python", "SQL", "Data Analysis"],
+      lessons: [
+        "Introduction to Data Science",
+        "Data Cleaning with Pandas",
+        "Data Visualization",
+      ],
+    },
+    {
+      title: "Machine Learning Fundamentals",
+      slug: "machine-learning-fundamentals",
+      subtitle: "Understand the fundamentals of machine learning",
+      description:
+        "Explore supervised learning, model evaluation, regression, classification, and practical ML concepts.",
+      level: CourseLevel.INTERMEDIATE,
+      categorySlug: "artificial-intelligence",
+      tags: ["AI", "Machine Learning", "Python"],
+      skillNames: ["Python", "Machine Learning", "Data Analysis"],
+      lessons: [
+        "Introduction to Machine Learning",
+        "Regression and Classification",
+        "Model Evaluation",
+      ],
+    },
+    {
+      title: "Full Stack Web Development",
+      slug: "full-stack-web-development",
+      subtitle: "Learn frontend and backend development",
+      description:
+        "Build web applications using HTML, CSS, JavaScript, React, and Node.js.",
+      level: CourseLevel.INTERMEDIATE,
+      categorySlug: "web-development",
+      tags: ["React", "JavaScript", "Node.js"],
+      skillNames: ["JavaScript", "React", "Node.js", "HTML", "CSS"],
+      lessons: [
+        "HTML and CSS Fundamentals",
+        "JavaScript Essentials",
+        "Introduction to React",
+      ],
+    },
+    {
+      title: "Deep Learning Essentials",
+      slug: "deep-learning-essentials",
+      subtitle: "Discover neural networks and deep learning",
+      description:
+        "Understand neural networks, activation functions, training, and introductory deep learning applications.",
+      level: CourseLevel.ADVANCED,
+      categorySlug: "artificial-intelligence",
+      tags: ["AI", "Deep Learning", "Neural Networks"],
+      skillNames: ["Python", "Machine Learning", "Deep Learning"],
+      lessons: [
+        "Introduction to Neural Networks",
+        "Training Neural Networks",
+        "Deep Learning Applications",
+      ],
+    },
+  ];
+
+  const createdCourses = [];
+
+  for (const item of courseData) {
+    const course = await prisma.course.upsert({
+      where: { slug: item.slug },
+      update: {
+        title: item.title,
+        subtitle: item.subtitle,
+        description: item.description,
+        level: item.level,
+        tags: item.tags,
+        published: true,
+      },
+      create: {
+        title: item.title,
+        slug: item.slug,
+        subtitle: item.subtitle,
+        description: item.description,
+        level: item.level,
+        tags: item.tags,
+        published: true,
+        authorId: instructor.id,
+        categoryId: categories[item.categorySlug].id,
+      },
+    });
+
+    createdCourses.push(course);
+
+    // Connect course skills
+    await prisma.courseSkill.createMany({
+      data: item.skillNames.map((skillName) => ({
+        courseId: course.id,
+        skillId: skills[skillName].id,
+      })),
+      skipDuplicates: true,
+    });
+
+    // Create lessons
+    for (let i = 0; i < item.lessons.length; i++) {
+      await prisma.lesson.upsert({
+        where: {
+          courseId_order: {
+            courseId: course.id,
+            order: i + 1,
+          },
+        },
+        update: {
+          title: item.lessons[i],
+        },
+        create: {
+          courseId: course.id,
+          title: item.lessons[i],
+          description: `Learn the key concepts of ${item.lessons[i]}.`,
+          contentMd: `# ${item.lessons[i]}\n\nThis is sample learning content for demonstration.`,
+          order: i + 1,
+          durationS: 600,
+        },
+      });
+    }
+  }
+
+  // Add demo student skills
+  const studentSkills = ["Python", "HTML"];
+
+  for (const skillName of studentSkills) {
+    await prisma.userSkill.upsert({
+      where: {
+        userId_skillId: {
+          userId: student.id,
+          skillId: skills[skillName].id,
+        },
+      },
+      update: {},
+      create: {
+        userId: student.id,
+        skillId: skills[skillName].id,
+        proficiency: 2,
+      },
+    });
+  }
+
+  // Enroll demo student in the first course
+  const firstCourse = createdCourses[0];
+
+  const enrollment = await prisma.enrollment.upsert({
+    where: {
+      userId_courseId: {
+        userId: student.id,
+        courseId: firstCourse.id,
+      },
+    },
+    update: {},
+    create: {
+      userId: student.id,
+      courseId: firstCourse.id,
+    },
+  });
+
+  // Create a sample quiz for the first course
+  const existingQuiz = await prisma.quiz.findFirst({
+    where: {
+      courseId: firstCourse.id,
+      title: "Python Basics Quiz",
+    },
+  });
+
+  if (!existingQuiz) {
+    await prisma.quiz.create({
+      data: {
+        courseId: firstCourse.id,
+        title: "Python Basics Quiz",
+        passPct: 70,
+        items: [
+          {
+            question: "Which keyword is used to define a function in Python?",
+            choices: ["function", "def", "fun", "define"],
+            answerIndex: 1,
+          },
+          {
+            question: "Which data type stores True or False?",
+            choices: ["String", "Integer", "Boolean", "List"],
+            answerIndex: 2,
+          },
+          {
+            question: "Which symbol starts a comment in Python?",
+            choices: ["//", "#", "/*", "--"],
+            answerIndex: 1,
+          },
+        ] as Prisma.InputJsonArray,
+      },
+    });
+  }
+
+  console.log("Database seeding completed successfully.");
+  console.log(`Demo instructor: ${instructor.email}`);
+  console.log(`Demo student: ${student.email}`);
+  console.log(`Courses created: ${createdCourses.length}`);
+  console.log(`Demo enrollment: ${enrollment.id}`);
+  console.log("Demo password for all sample users: Demo@12345");
+}
+
+main()
+  .catch((error) => {
+    console.error("Database seeding failed:", error);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+  });
